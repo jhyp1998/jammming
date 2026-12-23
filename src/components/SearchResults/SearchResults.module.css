@@ -36,16 +36,23 @@
 .details {
   flex: 1;
   margin-left: 1.5rem;
+  min-width: 0;
 }
 
 .title {
   font-size: var(--font-size-md);
   color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .author {
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .button {
