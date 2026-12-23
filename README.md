@@ -1,16 +1,59 @@
-# React + Vite
+# Loopvio
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+**Discover. Organise. Listen.**
 
-Currently, two official plugins are available:
+Loopvio is a responsive music discovery and playlist management application built with React and powered by the Spotify API.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The application aims to provide an alternative interface for exploring Spotify's music catalogue, managing personal playlists, and listening to music.
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React
+- JavaScript
+- Vite
+- CSS Modules
+- Spotify Web API
+- Spotify Web Playback SDK (planned)
+- Git & GitHub
 
-## Expanding the Oxlint configuration
+## Planned Features
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+- Live music search for songs and albums
+- Album exploration and track details
+- Create, rename, and manage Spotify playlists
+- Add, remove, and reorder playlist tracks
+- Immediate synchronisation with Spotify
+- Integrated music player
+- Responsive mobile and desktop layouts
+
+## Getting Started
+
+Clone the repository and install the dependencies:
+
+```bash
+npm install
+```
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+## Project Status
+
+**In Development**
+
+Loopvio is being developed incrementally using feature branches and pull requests.
+
+Current stage: Project planning and application architecture.
+
+## Future Improvements
+
+Additional music discovery features, enhanced playlist management, and improvements to the listening experience will be considered as development progresses.
+
+## Disclaimer
+
+Loopvio is an independent portfolio project and is not affiliated with Spotify.
+
+Spotify integration requires authorisation and is subject to Spotify's developer access restrictions. Music playback requires Spotify Premium.
