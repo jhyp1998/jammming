@@ -1,0 +1,10 @@
+.main {
+  margin: 0 1rem;
+}
+
+/* Screen size is temporary, needs testing to find breakpoint */
+@media screen and (max-width: 1024px) {
+  .hidden {
+    display: none;
+  }
+}

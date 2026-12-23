@@ -1,0 +1,43 @@
+.form {
+  margin-top: 2rem;
+  position: relative;
+}
+
+.icon {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 16px;
+  z-index: 1;
+  color: var(--color-text);
+}
+
+.input {
+  width: 100%;
+  height: 52px;
+  padding: 0 1rem;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 0 50px;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.xicondiv {
+  display: grid;
+  place-content: center;
+  background-color: var(--color-surface-raised);
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  border: none;
+  border-radius: var(--radius-full);
+  height: 32px;
+  width: 32px;
+}
+
+.xicon {
+  color: var(--color-text);
+}
