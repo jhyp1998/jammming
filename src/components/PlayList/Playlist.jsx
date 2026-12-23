@@ -3,13 +3,14 @@ import styles from "./Playlist.module.css";
 import { useState } from "react";
 
 function Playlist() {
-  const [hasPlaylist, setHasPlaylist] = useState(false);
+  const [hasPlaylist, setHasPlaylist] = useState(true);
 
   if (hasPlaylist) {
     return (
       <section>
         <div className={styles["title-container"]}>
-          <h2>My Playlists</h2>
+          <h2 className={styles["playlist-title"]}>My Playlists</h2>
+          {/* TODO: Hide this element if playlist.length > 0 */}
           <button className={`${styles["create-btn"]} ${styles.inverse}`}>
             <Plus size={18} /> Create Playlist
           </button>
