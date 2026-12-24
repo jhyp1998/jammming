@@ -2,13 +2,14 @@ import { useState, useEffect } from "react";
 import App from "./src/App";
 import generateCodeVerifier from "./src/services/spotifyPkce";
 import { spotifyAuth } from "./src/services/spotifyAuth";
+import { getSpotifyUserData } from "./src/services/spotifyUserData";
 
 function AppContainer() {
   const [activePage, setActivePage] = useState("search");
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [userData, setUserData] = useState(null);
 
   // This runs when spotify auth returns a code param
-  // TODO: Error handling / - spotifyAuth.js
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const code = params.get("code");
@@ -57,6 +58,40 @@ function AppContainer() {
     }
   }, []);
 
+  // Retrieves user data every time isLoggedIn - state changes if state is true
+  useEffect(() => {
+    if (!isLoggedIn) return;
+
+    let hasAvatar = false;
+    let avatar = null;
+
+    const getUserData = async () => {
+      const data = await getSpotifyUserData();
+
+      if (data.success === false) {
+        console.error(data.status, data.message);
+        return;
+      }
+
+      console.log(data);
+
+      if (data.images.length > 0) {
+        hasAvatar = true;
+        avatar = data.images[1].url;
+      }
+
+      const spotifyUserData = {
+        userName: data.display_name,
+        hasAvatar: hasAvatar,
+        avatar: avatar,
+      };
+
+      setUserData(spotifyUserData);
+    };
+
+    getUserData();
+  }, [isLoggedIn]);
+
   const handleActivePage = (activePage) => {
     setActivePage(activePage);
   };
@@ -76,6 +111,7 @@ function AppContainer() {
     sessionStorage.removeItem("expires_at");
     sessionStorage.removeItem("code_verifier");
     setIsLoggedIn(false);
+    setUserData(null);
   };
 
   return (
@@ -85,6 +121,7 @@ function AppContainer() {
       isLoggedIn={isLoggedIn}
       handleLogin={handleLogin}
       handleLogOut={handleLogOut}
+      userData={userData}
     />
   );
 }
