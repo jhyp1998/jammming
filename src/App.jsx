@@ -1,19 +1,26 @@
-import { useState } from "react";
+import AppContainer from "../App.container";
 import styles from "./App.module.css";
 import Header from "./components/Header/Header";
 import Searchbar from "./components/SearchBar/Searchbar";
 import SearchResults from "./components/SearchResults/SearchResults";
 import Playlist from "./components/PlayList/Playlist";
 
-function App() {
-  const [activePage, setActivePage] = useState("search");
-
-  const handleActivePage = (activePage) => {
-    setActivePage(activePage);
-  };
+function App({
+  handleActivePage,
+  activePage,
+  isLoggedIn,
+  handleLogin,
+  handleLogOut,
+}) {
   return (
     <>
-      <Header handleActivePage={handleActivePage} activePage={activePage} />
+      <Header
+        handleActivePage={handleActivePage}
+        activePage={activePage}
+        isLoggedIn={isLoggedIn}
+        handleLogin={handleLogin}
+        handleLogOut={handleLogOut}
+      />
       <main className={styles.main}>
         <div
           className={`${styles["search-page"]} ${activePage !== "search" ? styles.hidden : ""}`}
