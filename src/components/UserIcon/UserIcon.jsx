@@ -1,6 +1,7 @@
 import { UserRound, LogOut } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import styles from "./UserIcon.module.css";
+import FallbackAvatar from "../FallbackAvatar/FallbackAvatar";
 
 function UserIcon({ isLoggedIn, handleLogin, handleLogOut, userData }) {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -37,7 +38,11 @@ function UserIcon({ isLoggedIn, handleLogin, handleLogOut, userData }) {
       >
         {isLoggedIn && userData ? (
           <div className={styles.avatar}>
-            <img src={userData.avatar} alt="" />
+            {userData.hasAvatar ? (
+              <img src={userData.avatar} alt="" />
+            ) : (
+              <FallbackAvatar userName={userData.userName} />
+            )}
           </div>
         ) : (
           <UserRound size={24} />
@@ -50,7 +55,11 @@ function UserIcon({ isLoggedIn, handleLogin, handleLogOut, userData }) {
             <>
               <div className={styles.profileDetails}>
                 <div className={styles.avatar}>
-                  <img src={userData.avatar} alt="" />
+                  {userData.hasAvatar ? (
+                    <img src={userData.avatar} alt="" />
+                  ) : (
+                    <FallbackAvatar userName={userData.userName} />
+                  )}
                 </div>
 
                 <div>
