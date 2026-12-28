@@ -3,7 +3,7 @@ import styles from "./Playlist.module.css";
 import { useState } from "react";
 
 function Playlist() {
-  const [hasPlaylist, setHasPlaylist] = useState(true);
+  const [hasPlaylist, setHasPlaylist] = useState(false);
 
   if (hasPlaylist) {
     return (

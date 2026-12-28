@@ -12,6 +12,10 @@ function App({
   handleLogin,
   handleLogOut,
   userData,
+  updateSearchInput,
+  searchInput,
+  clearSearchInput,
+  searchData,
 }) {
   return (
     <>
@@ -27,8 +31,16 @@ function App({
         <div
           className={`${styles["search-page"]} ${activePage !== "search" ? styles.hidden : ""}`}
         >
-          <Searchbar />
-          <SearchResults />
+          <Searchbar
+            updateSearchInput={updateSearchInput}
+            searchInput={searchInput}
+            clearSearchInput={clearSearchInput}
+          />
+          <SearchResults
+            searchData={searchData}
+            isLoggedIn={isLoggedIn}
+            handleLogin={handleLogin}
+          />
         </div>
         <div
           className={`${styles["playlist-page"]} ${activePage !== "playlist" ? styles.hidden : ""}`}
