@@ -11,6 +11,7 @@ function App({
   isLoggedIn,
   handleLogin,
   handleLogOut,
+  userData,
 }) {
   return (
     <>
@@ -20,6 +21,7 @@ function App({
         isLoggedIn={isLoggedIn}
         handleLogin={handleLogin}
         handleLogOut={handleLogOut}
+        userData={userData}
       />
       <main className={styles.main}>
         <div
