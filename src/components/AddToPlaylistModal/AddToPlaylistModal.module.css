@@ -1,0 +1,303 @@
+/* Modal */
+
+.modal {
+  box-sizing: border-box;
+  width: min(460px, calc(100% - 32px));
+  max-height: 90dvh;
+  padding: 0;
+  overflow-y: auto;
+  color: #fff;
+  background: #1b1927;
+  border: 1px solid var(--color-border, #393544);
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.modal::backdrop {
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(5px);
+}
+
+/* Header */
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 28px 28px 0;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.heading h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.headerIcon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  color: #78e8c9;
+  background: rgba(120, 232, 201, 0.1);
+  border-radius: 12px;
+}
+
+.closeBtn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: #aaa5b8;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.closeBtn:hover {
+  color: #fff;
+  background: #393544;
+}
+
+/* Selected song / album */
+
+.selectedItem {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 24px 28px 0;
+  padding: 14px;
+  background: #262334;
+  border-radius: 12px;
+}
+
+.selectedItem img,
+.fallbackImage {
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.fallbackImage {
+  display: grid;
+  place-items: center;
+  background: #393544;
+  color: #aaa5b8;
+}
+
+.itemDetails,
+.playlistDetails {
+  flex: 1;
+  min-width: 0;
+}
+
+.itemDetails h3,
+.playlistDetails h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.itemDetails p,
+.playlistDetails p {
+  margin: 0;
+  color: #aaa5b8;
+  font-size: 12px;
+}
+
+/* Form */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px 28px 28px;
+}
+
+/* Playlist selection */
+
+.playlistFieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.playlistFieldset legend {
+  margin-bottom: 14px;
+  color: #d8d4e0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.playlistList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 248px;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.playlistOption {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  background: #262334;
+  border: 1px solid #474153;
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.playlistOption:hover {
+  background: #302c40;
+}
+
+.playlistOption.selected {
+  border-color: #78e8c9;
+  background: rgba(120, 232, 201, 0.08);
+}
+
+/* Keep radio accessible but visually hidden */
+
+.playlistOption input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.playlistOption:has(input:focus-visible) {
+  outline: 2px solid #78e8c9;
+  outline-offset: 2px;
+}
+
+.playlistImage {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.selectionIndicator {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #777184;
+  border-radius: 50%;
+  color: #171b1a;
+}
+
+.selected .selectionIndicator {
+  background: #78e8c9;
+  border-color: #78e8c9;
+}
+
+/* Create new playlist */
+
+.createNew {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px;
+  color: #78e8c9;
+  background: transparent;
+  border: 1px dashed #575066;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.createNew:hover {
+  border-color: #78e8c9;
+  background: rgba(120, 232, 201, 0.06);
+}
+
+/* Footer actions */
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 20px;
+  border-top: 1px solid #393544;
+}
+
+.actions button {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cancelBtn {
+  color: #fff;
+  background: #393544;
+}
+
+.addBtn {
+  color: #171b1a;
+  background: #78e8c9;
+}
+
+.addBtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.actions button:not(:disabled):hover {
+  filter: brightness(1.1);
+}
+
+/* Small screens */
+
+@media (max-width: 380px) {
+  .header {
+    padding: 22px 20px 0;
+  }
+
+  .heading h2 {
+    font-size: 18px;
+  }
+
+  .selectedItem {
+    margin: 20px 20px 0;
+  }
+
+  .form {
+    padding: 20px;
+  }
+}

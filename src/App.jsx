@@ -1,9 +1,9 @@
-import AppContainer from "../App.container";
 import styles from "./App.module.css";
 import Header from "./components/Header/Header";
 import Searchbar from "./components/SearchBar/Searchbar";
 import SearchResults from "./components/SearchResults/SearchResults";
 import Playlist from "./components/PlayList/Playlist";
+import { useState } from "react";
 
 function App({
   handleActivePage,
@@ -19,6 +19,7 @@ function App({
   playlistData,
   handleCreatePlaylist,
 }) {
+  const [selectedAlbum, setSelectedAlbum] = useState(null);
   return (
     <>
       <Header
@@ -33,15 +34,19 @@ function App({
         <div
           className={`${styles["search-page"]} ${activePage !== "search" ? styles.hidden : ""}`}
         >
-          <Searchbar
-            updateSearchInput={updateSearchInput}
-            searchInput={searchInput}
-            clearSearchInput={clearSearchInput}
-          />
+          {!selectedAlbum && (
+            <Searchbar
+              updateSearchInput={updateSearchInput}
+              searchInput={searchInput}
+              clearSearchInput={clearSearchInput}
+            />
+          )}
           <SearchResults
             searchData={searchData}
             isLoggedIn={isLoggedIn}
             handleLogin={handleLogin}
+            selectedAlbum={selectedAlbum}
+            setSelectedAlbum={setSelectedAlbum}
           />
         </div>
         <div
