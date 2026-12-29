@@ -38,6 +38,11 @@ function AlbumActionsDropdown({ album, onAddToPlaylist, onViewTracks }) {
     onAddToPlaylist(album);
   }
 
+  function handleViewTracks() {
+    setIsOpen(false);
+    onViewTracks(album);
+  }
+
   return (
     <div className={styles.wrapper} ref={dropdownRef}>
       <button
@@ -58,21 +63,20 @@ function AlbumActionsDropdown({ album, onAddToPlaylist, onViewTracks }) {
             Add album to playlist
           </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              setIsOpen(false);
-              onViewTracks(album);
-            }}
-          >
+          <button type="button" onClick={handleViewTracks}>
             <ListMusic size={18} />
             View album tracks
           </button>
 
-          <button type="button" disabled>
+          <a
+            href={`https://open.spotify.com/album/${album.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setIsOpen(false)}
+          >
             <ExternalLink size={18} />
             Open in Spotify
-          </button>
+          </a>
         </div>
       )}
     </div>
