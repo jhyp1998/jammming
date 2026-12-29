@@ -4,7 +4,10 @@ import generateCodeVerifier from "./src/services/spotifyPkce";
 import { spotifyAuth } from "./src/services/spotifyAuth";
 import { getSpotifyUserData } from "./src/services/spotifyUserData";
 import { spotifySearch } from "./src/services/spotifySearch";
-import { getSpotifyPlaylist } from "./src/services/spotifyPlaylist";
+import {
+  getSpotifyPlaylist,
+  createSpotifyPlaylist,
+} from "./src/services/spotifyPlaylist";
 
 function AppContainer() {
   const [activePage, setActivePage] = useState("search");
@@ -168,28 +171,39 @@ function AppContainer() {
   useEffect(() => {
     if (!isLoggedIn) return;
 
-    const getPlayLists = async () => {
-      const data = await getSpotifyPlaylist();
-
-      if (data.success === false) {
-        console.error(data.status, data.message);
-        return;
-      }
-
-      const playlists = data.items.map((playlist) => ({
-        id: playlist.id,
-        name: playlist.name,
-        image: playlist.images[0].url,
-        tracks: playlist.items.total,
-        owner: playlist.owner.display_name,
-        ownerId: playlist.owner.id,
-      }));
-
-      setPlaylistData(playlists);
-    };
-
     getPlayLists();
   }, [isLoggedIn]);
+
+  const getPlayLists = async () => {
+    const data = await getSpotifyPlaylist();
+
+    if (data.success === false) {
+      console.error(data.status, data.message);
+      return;
+    }
+
+    const playlists = data.items.map((playlist) => ({
+      id: playlist.id,
+      name: playlist.name,
+      image: playlist.images?.[0]?.url ?? null,
+      tracks: playlist.items.total,
+      owner: playlist.owner.display_name,
+      ownerId: playlist.owner.id,
+    }));
+
+    setPlaylistData(playlists);
+  };
+
+  const handleCreatePlaylist = async ({ name, description, isPublic }) => {
+    const data = await createSpotifyPlaylist({ name, description, isPublic });
+
+    if (data.success === false) {
+      console.error(data.status, data.message);
+      return;
+    }
+
+    await getPlayLists();
+  };
 
   const handleActivePage = (activePage) => {
     setActivePage(activePage);
@@ -200,7 +214,15 @@ function AppContainer() {
 
     sessionStorage.setItem("code_verifier", result.verifier);
 
-    const url = `https://accounts.spotify.com/authorize?client_id=${import.meta.env.VITE_SPOTIFY_CLIENT_ID}&response_type=code&redirect_uri=${encodeURIComponent("http://127.0.0.1:5173")}&code_challenge_method=S256&code_challenge=${result.challenge}&scope=playlist-read-private`;
+    const url = `https://accounts.spotify.com/authorize?${new URLSearchParams({
+      client_id: import.meta.env.VITE_SPOTIFY_CLIENT_ID,
+      response_type: "code",
+      redirect_uri: "http://127.0.0.1:5173",
+      code_challenge_method: "S256",
+      code_challenge: result.challenge,
+      scope:
+        "playlist-read-private playlist-modify-public playlist-modify-private",
+    })}`;
 
     window.location.assign(url);
   };
@@ -212,6 +234,7 @@ function AppContainer() {
     sessionStorage.removeItem("code_verifier");
     setIsLoggedIn(false);
     setUserData(null);
+    setPlaylistData([]);
   };
 
   // Tracks the SearchBar input field content in a state
@@ -238,6 +261,7 @@ function AppContainer() {
       clearSearchInput={clearSearchInput}
       searchData={searchData}
       playlistData={playlistData}
+      handleCreatePlaylist={handleCreatePlaylist}
     />
   );
 }

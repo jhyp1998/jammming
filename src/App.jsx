@@ -17,6 +17,7 @@ function App({
   clearSearchInput,
   searchData,
   playlistData,
+  handleCreatePlaylist,
 }) {
   return (
     <>
@@ -46,7 +47,12 @@ function App({
         <div
           className={`${styles["playlist-page"]} ${activePage !== "playlist" ? styles.hidden : ""}`}
         >
-          <Playlist playlistData={playlistData} />
+          <Playlist
+            playlistData={playlistData}
+            handleCreatePlaylist={handleCreatePlaylist}
+            handleLogin={handleLogin}
+            isLoggedIn={isLoggedIn}
+          />
         </div>
       </main>
     </>
