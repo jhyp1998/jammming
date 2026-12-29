@@ -132,3 +132,40 @@
   width: 24px;
   height: 24px;
 }
+
+.albumContent {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.albumContent .image {
+  flex-shrink: 0;
+}
+
+.albumContent:hover .title {
+  color: var(--color-primary);
+}
+
+.albumContent:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
+  border-radius: var(--radius-md);
+}
+
+.duration {
+  flex-shrink: 0;
+  min-width: 40px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  margin-right: 0.75rem;
+}

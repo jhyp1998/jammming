@@ -43,7 +43,11 @@ function Playlist({
   const result = playlistData.map((item) => {
     return (
       <div className={styles.container} key={item.id}>
-        <img className={styles.image} src={item.image} alt="" />
+        <img
+          className={styles.image}
+          src={item.image || "/assets/layered-purple-music-cards.png"}
+          alt=""
+        />
         <div className={styles.details}>
           <h3 className={styles.title}>{item.name}</h3>
           <p className={styles.desc}>{item.tracks} Songs</p>

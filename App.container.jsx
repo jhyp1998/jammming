@@ -7,7 +7,10 @@ import { spotifySearch } from "./src/services/spotifySearch";
 import {
   getSpotifyPlaylist,
   createSpotifyPlaylist,
+  addTracksToPlaylist,
+  getSpotifyPlaylistItemCount,
 } from "./src/services/spotifyPlaylist";
+import { getSpotifyAlbumTracks } from "./src/services/spotifyAlbum";
 
 function AppContainer() {
   const [activePage, setActivePage] = useState("search");
@@ -174,6 +177,7 @@ function AppContainer() {
     getPlayLists();
   }, [isLoggedIn]);
 
+  // Retrieves playlist from spotify and restructures the object we can render
   const getPlayLists = async () => {
     const data = await getSpotifyPlaylist();
 
@@ -182,18 +186,32 @@ function AppContainer() {
       return;
     }
 
-    const playlists = data.items.map((playlist) => ({
-      id: playlist.id,
-      name: playlist.name,
-      image: playlist.images?.[0]?.url ?? null,
-      tracks: playlist.items.total,
-      owner: playlist.owner.display_name,
-      ownerId: playlist.owner.id,
-    }));
+    const playlists = await Promise.all(
+      data.items.map(async (playlist) => {
+        const countData = await getSpotifyPlaylistItemCount(playlist.id);
+
+        if (countData.success === false) {
+          console.error(countData.status, countData.message);
+        }
+
+        return {
+          id: playlist.id,
+          name: playlist.name,
+          image: playlist.images?.[0]?.url ?? null,
+          tracks:
+            countData.success === false
+              ? playlist.items.total
+              : countData.total,
+          owner: playlist.owner.display_name,
+          ownerId: playlist.owner.id,
+        };
+      }),
+    );
 
     setPlaylistData(playlists);
   };
 
+  // Handles create playlist functionality
   const handleCreatePlaylist = async ({ name, description, isPublic }) => {
     const data = await createSpotifyPlaylist({ name, description, isPublic });
 
@@ -205,10 +223,88 @@ function AppContainer() {
     await getPlayLists();
   };
 
+  // Handles adding song(s) to an existing playlist
+  const handleAddTracksToPlaylist = async (playlistId, selectedItem) => {
+    const trackUris = await getItemTrackUris(selectedItem);
+
+    if (!trackUris?.length) return;
+
+    const data = await addTracksToPlaylist(playlistId, trackUris);
+
+    if (data.success === false) {
+      console.error(data.status, data.message);
+      return;
+    }
+
+    setPlaylistData((previous) =>
+      previous.map((playlist) =>
+        playlist.id === playlistId
+          ? {
+              ...playlist,
+              tracks: playlist.tracks + trackUris.length,
+            }
+          : playlist,
+      ),
+    );
+  };
+
+  // Handles playlist creation and adding song(s) to it
+  const handleCreateAndAddTracks = async (playlistDetails, selectedItem) => {
+    const trackUris = await getItemTrackUris(selectedItem);
+
+    if (!trackUris?.length) return;
+
+    const createdPlaylist = await createSpotifyPlaylist(playlistDetails);
+
+    if (createdPlaylist.success === false) {
+      console.error(createdPlaylist.status, createdPlaylist.message);
+      return;
+    }
+
+    const result = await addTracksToPlaylist(createdPlaylist.id, trackUris);
+
+    if (result.success === false) {
+      console.error(result.status, result.message);
+      return;
+    }
+
+    setPlaylistData((previous) => [
+      {
+        id: createdPlaylist.id,
+        name: createdPlaylist.name,
+        image: createdPlaylist.images?.[0]?.url ?? null,
+        tracks: trackUris.length,
+        owner: createdPlaylist.owner.display_name,
+        ownerId: createdPlaylist.owner.id,
+      },
+      ...previous,
+    ]);
+  };
+
+  // Retrieves and prepares an album's tracks for display
+  const handleLoadAlbumTracks = async (album) => {
+    const data = await getSpotifyAlbumTracks(album.id);
+
+    if (data.success === false) {
+      console.error(data.status, data.message);
+      return null;
+    }
+
+    return data.items.map((track) => ({
+      id: track.id,
+      name: track.name,
+      artist: track.artists.map((artist) => artist.name).join(", "),
+      image: album.image,
+      duration: track.duration_ms,
+      type: "track",
+    }));
+  };
+
   const handleActivePage = (activePage) => {
     setActivePage(activePage);
   };
 
+  // Handle login functionality
   const handleLogin = async () => {
     const result = await generateCodeVerifier();
 
@@ -248,6 +344,25 @@ function AppContainer() {
     setSearchInput("");
   };
 
+  const getItemTrackUris = async (item) => {
+    if (item.type === "track") {
+      return [`spotify:track:${item.id}`];
+    }
+
+    if (item.type === "album") {
+      const data = await getSpotifyAlbumTracks(item.id);
+
+      if (data.success === false) {
+        console.error(data.status, data.message);
+        return null;
+      }
+
+      return data.items.map((track) => track.uri);
+    }
+
+    return null;
+  };
+
   return (
     <App
       handleActivePage={handleActivePage}
@@ -262,6 +377,9 @@ function AppContainer() {
       searchData={searchData}
       playlistData={playlistData}
       handleCreatePlaylist={handleCreatePlaylist}
+      handleAddTracksToPlaylist={handleAddTracksToPlaylist}
+      handleCreateAndAddTracks={handleCreateAndAddTracks}
+      handleLoadAlbumTracks={handleLoadAlbumTracks}
     />
   );
 }
