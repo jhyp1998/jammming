@@ -22,6 +22,8 @@ function AddToPlaylistModal({
 
     // Spotify integration will be added later.
     onAdd?.(selectedPlaylistId);
+
+    closeModal();
   }
 
   return (

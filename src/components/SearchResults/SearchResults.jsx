@@ -3,6 +3,7 @@ import styles from "./SearchResults.module.css";
 import AddToPlaylistModal from "../AddToPlaylistModal/AddToPlaylistModal";
 import AlbumActionsDropdown from "../AlbumActionsDropdown/AlbumActionsDropdown";
 import AlbumTrackList from "../AlbumTrackList/AlbumTrackList";
+import CreatePlaylistModal from "../CreatePlaylistModal/CreatePlaylistModal";
 import { useRef, useState } from "react";
 
 function SearchResults({
@@ -12,13 +13,34 @@ function SearchResults({
   handleLogin,
   selectedAlbum,
   setSelectedAlbum,
+  handleAddTracksToPlaylist,
+  handleCreateAndAddTracks,
 }) {
   const dialogRef = useRef(null);
+  const createDialogRef = useRef(null);
+
   const [selectedItem, setSelectedItem] = useState(null);
 
   function openAddModal(item) {
     setSelectedItem(item);
     dialogRef.current.showModal();
+  }
+
+  function openCreatePlaylistModal() {
+    dialogRef.current.close();
+    createDialogRef.current.showModal();
+  }
+
+  function handleCreateFromSearch(playlistDetails) {
+    if (!selectedItem) return;
+
+    return handleCreateAndAddTracks(playlistDetails, selectedItem);
+  }
+
+  function handleAdd(playlistId) {
+    if (!selectedItem) return;
+
+    return handleAddTracksToPlaylist(playlistId, selectedItem);
   }
 
   const result = searchData.map((item) => {
@@ -96,6 +118,12 @@ function SearchResults({
         dialogRef={dialogRef}
         selectedItem={selectedItem}
         playlistData={playlistData}
+        onAdd={handleAdd}
+        onCreateNewPlaylist={openCreatePlaylistModal}
+      />
+      <CreatePlaylistModal
+        dialogRef={createDialogRef}
+        handleCreatePlaylist={handleCreateFromSearch}
       />
 
       {selectedAlbum ? (
