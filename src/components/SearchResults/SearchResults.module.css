@@ -159,3 +159,13 @@
   outline-offset: 4px;
   border-radius: var(--radius-md);
 }
+
+.duration {
+  flex-shrink: 0;
+  min-width: 40px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  margin-right: 0.75rem;
+}

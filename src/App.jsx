@@ -20,6 +20,7 @@ function App({
   handleCreatePlaylist,
   handleAddTracksToPlaylist,
   handleCreateAndAddTracks,
+  handleLoadAlbumTracks,
 }) {
   const [selectedAlbum, setSelectedAlbum] = useState(null);
   return (
@@ -52,6 +53,7 @@ function App({
             handleAddTracksToPlaylist={handleAddTracksToPlaylist}
             playlistData={playlistData}
             handleCreateAndAddTracks={handleCreateAndAddTracks}
+            handleLoadAlbumTracks={handleLoadAlbumTracks}
           />
         </div>
         <div

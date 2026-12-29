@@ -281,6 +281,25 @@ function AppContainer() {
     ]);
   };
 
+  // Retrieves and prepares an album's tracks for display
+  const handleLoadAlbumTracks = async (album) => {
+    const data = await getSpotifyAlbumTracks(album.id);
+
+    if (data.success === false) {
+      console.error(data.status, data.message);
+      return null;
+    }
+
+    return data.items.map((track) => ({
+      id: track.id,
+      name: track.name,
+      artist: track.artists.map((artist) => artist.name).join(", "),
+      image: album.image,
+      duration: track.duration_ms,
+      type: "track",
+    }));
+  };
+
   const handleActivePage = (activePage) => {
     setActivePage(activePage);
   };
@@ -360,6 +379,7 @@ function AppContainer() {
       handleCreatePlaylist={handleCreatePlaylist}
       handleAddTracksToPlaylist={handleAddTracksToPlaylist}
       handleCreateAndAddTracks={handleCreateAndAddTracks}
+      handleLoadAlbumTracks={handleLoadAlbumTracks}
     />
   );
 }

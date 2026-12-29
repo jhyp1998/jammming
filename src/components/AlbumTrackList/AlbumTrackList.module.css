@@ -113,21 +113,25 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
 }
 
 .trackHeading {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
 }
 
 .trackHeading h3 {
+  margin: 0;
   color: var(--color-text);
 }
 
 .trackHeading span {
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
+  white-space: nowrap;
 }
 
 .trackList {
@@ -136,14 +140,21 @@
   gap: 8px;
 }
 
+/* Individual track */
+
 .trackRow {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 14px 16px;
+  min-width: 0;
+  padding: 12px 16px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+}
+
+.trackRow:hover {
+  border-color: var(--color-text-secondary);
 }
 
 .trackNumber {
@@ -151,7 +162,32 @@
   flex-shrink: 0;
   color: var(--color-text-muted);
   text-align: center;
+  font-size: var(--font-size-sm);
 }
+
+/* Track artwork */
+
+.trackImage,
+.trackImageFallback {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+}
+
+.trackImage {
+  display: block;
+  object-fit: cover;
+}
+
+.trackImageFallback {
+  display: grid;
+  place-items: center;
+  color: var(--color-text-secondary);
+  background: rgba(185, 171, 255, 0.12);
+}
+
+/* Track details */
 
 .trackDetails {
   flex: 1;
@@ -168,6 +204,7 @@
 }
 
 .trackDetails p {
+  margin: 0;
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   white-space: nowrap;
@@ -175,10 +212,19 @@
   text-overflow: ellipsis;
 }
 
+/* Track duration */
+
 .duration {
+  flex-shrink: 0;
+  min-width: 40px;
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
 }
+
+/* Add track button */
 
 .addTrackButton {
   display: grid;
@@ -186,6 +232,7 @@
   flex-shrink: 0;
   width: 32px;
   height: 32px;
+  padding: 0;
   color: var(--color-success);
   background: transparent;
   border: 2px solid var(--color-success);
@@ -197,10 +244,20 @@
   background: rgba(120, 232, 201, 0.1);
 }
 
-.previewNote {
+.addTrackButton:focus-visible,
+.backButton:focus-visible,
+.addAlbumButton:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+/* Loading and error states */
+
+.status {
+  padding: 2rem 1rem;
   color: var(--color-text-muted);
-  font-size: 12px;
   text-align: center;
+  font-size: var(--font-size-sm);
 }
 
 /* Mobile */
@@ -223,11 +280,36 @@
   }
 
   .trackRow {
-    gap: 10px;
-    padding: 12px;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .trackNumber {
+    width: 18px;
+    font-size: 12px;
+  }
+
+  .trackImage,
+  .trackImageFallback {
+    width: 40px;
+    height: 40px;
+  }
+
+  .trackDetails h4 {
+    font-size: 13px;
+  }
+
+  .trackDetails p {
+    font-size: 12px;
   }
 
   .duration {
-    display: none;
+    min-width: 36px;
+    font-size: 12px;
+  }
+
+  .addTrackButton {
+    width: 30px;
+    height: 30px;
   }
 }

@@ -15,11 +15,32 @@ function SearchResults({
   setSelectedAlbum,
   handleAddTracksToPlaylist,
   handleCreateAndAddTracks,
+  handleLoadAlbumTracks,
 }) {
   const dialogRef = useRef(null);
   const createDialogRef = useRef(null);
 
   const [selectedItem, setSelectedItem] = useState(null);
+  const [albumTracks, setAlbumTracks] = useState([]);
+  const [albumLoading, setAlbumLoading] = useState(false);
+  const [albumError, setAlbumError] = useState(false);
+
+  async function openAlbum(album) {
+    setSelectedAlbum(album);
+    setAlbumTracks([]);
+    setAlbumLoading(true);
+    setAlbumError(false);
+
+    const tracks = await handleLoadAlbumTracks(album);
+
+    if (tracks === null) {
+      setAlbumError(true);
+    } else {
+      setAlbumTracks(tracks);
+    }
+
+    setAlbumLoading(false);
+  }
 
   function openAddModal(item) {
     setSelectedItem(item);
@@ -43,6 +64,15 @@ function SearchResults({
     return handleAddTracksToPlaylist(playlistId, selectedItem);
   }
 
+  function formatDuration(milliseconds) {
+    if (milliseconds == null) return "--:--";
+
+    const minutes = Math.floor(milliseconds / 60000);
+    const seconds = Math.floor((milliseconds % 60000) / 1000);
+
+    return `${minutes}:${String(seconds).padStart(2, "0")}`;
+  }
+
   const result = searchData.map((item) => {
     return (
       <div className={styles.container} key={item.id}>
@@ -50,7 +80,7 @@ function SearchResults({
           <button
             type="button"
             className={styles.albumContent}
-            onClick={() => setSelectedAlbum(item)}
+            onClick={() => openAlbum(item)}
           >
             <img className={styles.image} src={item.image} alt="" />
 
@@ -72,6 +102,12 @@ function SearchResults({
           </>
         )}
 
+        {item.type === "track" && (
+          <span className={styles.duration}>
+            {formatDuration(item.duration)}
+          </span>
+        )}
+
         {item.type === "track" ? (
           <button
             type="button"
@@ -84,7 +120,7 @@ function SearchResults({
           <AlbumActionsDropdown
             album={item}
             onAddToPlaylist={openAddModal}
-            onViewTracks={setSelectedAlbum}
+            onViewTracks={openAlbum}
           />
         )}
       </div>
@@ -129,6 +165,9 @@ function SearchResults({
       {selectedAlbum ? (
         <AlbumTrackList
           album={selectedAlbum}
+          tracks={albumTracks}
+          isLoading={albumLoading}
+          hasError={albumError}
           onBack={() => setSelectedAlbum(null)}
           onAddAlbum={openAddModal}
           onAddTrack={openAddModal}

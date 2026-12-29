@@ -1,19 +1,23 @@
 import { ArrowLeft, Plus, Music2, ListPlus } from "lucide-react";
 import styles from "./AlbumTrackList.module.css";
 
-function AlbumTrackList({ album, onBack, onAddAlbum, onAddTrack }) {
-  // Temporary tracks for the UI-only commit.
-  const tracks = Array.from(
-    { length: Math.min(album.tracks || 5, 5) },
-    (_, index) => ({
-      id: `${album.id}-preview-${index + 1}`,
-      name: `Track ${index + 1}`,
-      artist: album.artist,
-      image: album.image,
-      type: "track",
-      duration: "--:--",
-    }),
-  );
+function AlbumTrackList({
+  album,
+  tracks,
+  isLoading,
+  hasError,
+  onBack,
+  onAddAlbum,
+  onAddTrack,
+}) {
+  function formatDuration(milliseconds) {
+    if (milliseconds == null) return "--:--";
+
+    const minutes = Math.floor(milliseconds / 60000);
+    const seconds = Math.floor((milliseconds % 60000) / 1000);
+
+    return `${minutes}:${String(seconds).padStart(2, "0")}`;
+  }
 
   return (
     <section className={styles.albumPage}>
@@ -54,34 +58,51 @@ function AlbumTrackList({ album, onBack, onAddAlbum, onAddTrack }) {
           <span>{album.tracks} songs</span>
         </div>
 
-        <div className={styles.trackList}>
-          {tracks.map((track, index) => (
-            <div className={styles.trackRow} key={track.id}>
-              <span className={styles.trackNumber}>{index + 1}</span>
+        {isLoading ? (
+          <p className={styles.status} role="status">
+            Loading album tracks...
+          </p>
+        ) : hasError ? (
+          <p className={styles.status} role="alert">
+            Unable to load album tracks.
+          </p>
+        ) : tracks.length === 0 ? (
+          <p className={styles.status}>No tracks available.</p>
+        ) : (
+          <div className={styles.trackList}>
+            {tracks.map((track, index) => (
+              <div className={styles.trackRow} key={track.id}>
+                <span className={styles.trackNumber}>{index + 1}</span>
 
-              <div className={styles.trackDetails}>
-                <h4>{track.name}</h4>
-                <p>{track.artist}</p>
+                {track.image ? (
+                  <img className={styles.trackImage} src={track.image} alt="" />
+                ) : (
+                  <div className={styles.trackImageFallback}>
+                    <Music2 size={20} />
+                  </div>
+                )}
+
+                <div className={styles.trackDetails}>
+                  <h4>{track.name}</h4>
+                  <p>{track.artist}</p>
+                </div>
+
+                <span className={styles.duration}>
+                  {formatDuration(track.duration)}
+                </span>
+
+                <button
+                  type="button"
+                  className={styles.addTrackButton}
+                  onClick={() => onAddTrack(track)}
+                  aria-label={`Add ${track.name} to playlist`}
+                >
+                  <Plus size={18} />
+                </button>
               </div>
-
-              <span className={styles.duration}>{track.duration}</span>
-
-              <button
-                type="button"
-                className={styles.addTrackButton}
-                onClick={() => onAddTrack(track)}
-                aria-label={`Add ${track.name} to playlist`}
-              >
-                <Plus size={18} />
-              </button>
-            </div>
-          ))}
-        </div>
-
-        <p className={styles.previewNote}>
-          Placeholder tracks — actual songs will load from Spotify when we
-          implement the API integration.
-        </p>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
