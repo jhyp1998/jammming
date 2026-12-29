@@ -217,7 +217,7 @@ function AppContainer() {
     const url = `https://accounts.spotify.com/authorize?${new URLSearchParams({
       client_id: import.meta.env.VITE_SPOTIFY_CLIENT_ID,
       response_type: "code",
-      redirect_uri: "http://127.0.0.1:5173",
+      redirect_uri: window.location.origin + "/",
       code_challenge_method: "S256",
       code_challenge: result.challenge,
       scope:
