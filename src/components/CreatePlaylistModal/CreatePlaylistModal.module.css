@@ -1,0 +1,293 @@
+/* Modal */
+
+.modal {
+  box-sizing: border-box;
+  width: min(440px, calc(100% - 32px));
+  max-height: 90dvh;
+  padding: 0;
+  overflow-y: auto;
+  color: #fff;
+  background: #1b1927;
+  border: 1px solid var(--color-border, #393544);
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.modal::backdrop {
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(5px);
+}
+
+/* Header */
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 28px 28px 0;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.heading h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.header-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  color: #78e8c9;
+  background: rgba(120, 232, 201, 0.1);
+  border-radius: 12px;
+}
+
+.close-btn {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: #aaa5b8;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
+}
+
+.close-btn:hover {
+  color: #fff;
+  background: #393544;
+}
+
+/* Form */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 28px;
+}
+
+/* Floating label fields */
+
+.field {
+  position: relative;
+}
+
+.field input,
+.field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 24px 14px 10px;
+  color: #fff;
+  font: inherit;
+  background: #262334;
+  border: 1px solid #474153;
+  border-radius: 10px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.field input:focus,
+.field textarea:focus {
+  border-color: #78e8c9;
+}
+
+.field label {
+  position: absolute;
+  top: 24px;
+  left: 14px;
+  color: #aaa5b8;
+  font-size: 14px;
+  line-height: 1;
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition:
+    top 0.2s ease,
+    transform 0.2s ease,
+    font-size 0.2s ease,
+    color 0.2s ease;
+}
+
+.field:focus-within label,
+.field:has(input:not(:placeholder-shown)) label,
+.field:has(textarea:not(:placeholder-shown)) label {
+  top: 8px;
+  font-size: 11px;
+  transform: translateY(0);
+  color: #78e8c9;
+}
+
+/* Description */
+
+.field textarea {
+  min-height: 108px;
+  resize: none;
+}
+
+/* Playlist visibility */
+
+.visibility-field {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.visibility {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.visibility-heading {
+  margin: 0;
+  color: #d8d4e0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Sliding switch */
+
+.switch {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 56px;
+  height: 30px;
+  cursor: pointer;
+}
+
+.switch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.track {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #504a60;
+  border-radius: 30px;
+  pointer-events: none;
+  transition: background 0.25s ease;
+}
+
+.track::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 22px;
+  height: 22px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.25s ease;
+}
+
+.switch input:checked + .track {
+  background: #78e8c9;
+}
+
+.switch input:checked + .track::before {
+  transform: translateX(26px);
+}
+
+.switch input:focus-visible + .track {
+  outline: 2px solid #78e8c9;
+  outline-offset: 4px;
+}
+
+/* Action buttons */
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.actions button {
+  padding: 12px 18px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    filter 0.2s ease;
+}
+
+.actions button:first-child {
+  color: #fff;
+  background: #393544;
+}
+
+.actions button:last-child {
+  color: #171b1a;
+  background: #78e8c9;
+}
+
+.actions button:hover {
+  filter: brightness(1.1);
+}
+
+.actions button:focus-visible,
+.close-btn:focus-visible {
+  outline: 2px solid #78e8c9;
+  outline-offset: 3px;
+}
+
+/* Small screens */
+
+@media (max-width: 380px) {
+  .header {
+    padding: 22px 20px 0;
+  }
+
+  .form {
+    padding: 24px 20px;
+  }
+
+  .heading h2 {
+    font-size: 18px;
+  }
+
+  .actions button {
+    padding: 12px;
+    font-size: 13px;
+  }
+
+  .visibility-field {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .visibility {
+    align-self: center;
+  }
+}
