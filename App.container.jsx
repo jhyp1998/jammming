@@ -31,7 +31,7 @@ function AppContainer() {
       const body = new URLSearchParams({
         grant_type: "authorization_code",
         code: code,
-        redirect_uri: "http://127.0.0.1:5173",
+        redirect_uri: window.location.origin + "/",
         client_id: import.meta.env.VITE_SPOTIFY_CLIENT_ID,
         code_verifier: verifier,
       });
