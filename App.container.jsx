@@ -4,6 +4,7 @@ import generateCodeVerifier from "./src/services/spotifyPkce";
 import { spotifyAuth } from "./src/services/spotifyAuth";
 import { getSpotifyUserData } from "./src/services/spotifyUserData";
 import { spotifySearch } from "./src/services/spotifySearch";
+import { getSpotifyPlaylist } from "./src/services/spotifyPlaylist";
 
 function AppContainer() {
   const [activePage, setActivePage] = useState("search");
@@ -11,6 +12,7 @@ function AppContainer() {
   const [userData, setUserData] = useState(null);
   const [searchInput, setSearchInput] = useState("");
   const [searchData, setSearchData] = useState([]);
+  const [playlistData, setPlaylistData] = useState([]);
 
   // This runs when spotify auth returns a code param
   useEffect(() => {
@@ -105,8 +107,6 @@ function AppContainer() {
         return;
       }
 
-      console.log(data);
-
       // Create tracks object from the retieved data
       const tracks = data.tracks.items.map((track) => ({
         id: track.id,
@@ -164,6 +164,33 @@ function AppContainer() {
     getSearchResult();
   }, [searchInput, isLoggedIn]);
 
+  // Triggers Playlist update when user logs in
+  useEffect(() => {
+    if (!isLoggedIn) return;
+
+    const getPlayLists = async () => {
+      const data = await getSpotifyPlaylist();
+
+      if (data.success === false) {
+        console.error(data.status, data.message);
+        return;
+      }
+
+      const playlists = data.items.map((playlist) => ({
+        id: playlist.id,
+        name: playlist.name,
+        image: playlist.images[0].url,
+        tracks: playlist.items.total,
+        owner: playlist.owner.display_name,
+        ownerId: playlist.owner.id,
+      }));
+
+      setPlaylistData(playlists);
+    };
+
+    getPlayLists();
+  }, [isLoggedIn]);
+
   const handleActivePage = (activePage) => {
     setActivePage(activePage);
   };
@@ -173,7 +200,7 @@ function AppContainer() {
 
     sessionStorage.setItem("code_verifier", result.verifier);
 
-    const url = `https://accounts.spotify.com/authorize?client_id=${import.meta.env.VITE_SPOTIFY_CLIENT_ID}&response_type=code&redirect_uri=${encodeURIComponent("http://127.0.0.1:5173")}&code_challenge_method=S256&code_challenge=${result.challenge}`;
+    const url = `https://accounts.spotify.com/authorize?client_id=${import.meta.env.VITE_SPOTIFY_CLIENT_ID}&response_type=code&redirect_uri=${encodeURIComponent("http://127.0.0.1:5173")}&code_challenge_method=S256&code_challenge=${result.challenge}&scope=playlist-read-private`;
 
     window.location.assign(url);
   };
@@ -210,6 +237,7 @@ function AppContainer() {
       searchInput={searchInput}
       clearSearchInput={clearSearchInput}
       searchData={searchData}
+      playlistData={playlistData}
     />
   );
 }
