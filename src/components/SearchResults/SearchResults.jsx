@@ -1,11 +1,11 @@
 import { useRef, useState } from "react";
-import { Music2 } from "lucide-react";
 import styles from "./SearchResults.module.css";
 import AddToPlaylistModal from "../AddToPlaylistModal/AddToPlaylistModal";
 import AlbumActionsDropdown from "../AlbumActionsDropdown/AlbumActionsDropdown";
 import AlbumTrackList from "../AlbumTrackList/AlbumTrackList";
 import CreatePlaylistModal from "../CreatePlaylistModal/CreatePlaylistModal";
 import MediaCard from "../MediaCard/MediaCard";
+import ConnectSpotify from "../ConnectSpotify/ConnectSpotify";
 
 function SearchResults({
   searchData,
@@ -97,26 +97,13 @@ function SearchResults({
 
   if (!isLoggedIn) {
     return (
-      <section className={styles.connectState}>
-        <div className={styles.connectIllustration}>
-          <Music2 size={56} strokeWidth={1.75} />
-        </div>
-
-        <h2>Connect to Spotify</h2>
-
-        <p>Connect your Spotify account to discover songs and albums.</p>
-
-        <button
-          type="button"
-          className={styles.connectButton}
-          onClick={handleLogin}
-        >
-          <img src="/assets/spotify.svg" alt="" />
-          Connect with Spotify
-        </button>
-      </section>
+      <ConnectSpotify
+        description="Connect your Spotify account to discover songs and albums."
+        onConnect={handleLogin}
+      />
     );
   }
+
   return (
     <section>
       <AddToPlaylistModal

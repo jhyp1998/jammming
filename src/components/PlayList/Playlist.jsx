@@ -1,8 +1,9 @@
 import { useRef } from "react";
-import { Plus, EllipsisVertical, Music2 } from "lucide-react";
+import { Plus, EllipsisVertical } from "lucide-react";
 import styles from "./Playlist.module.css";
 import CreatePlaylistModal from "../CreatePlaylistModal/CreatePlaylistModal";
 import MediaCard from "../MediaCard/MediaCard";
+import ConnectSpotify from "../ConnectSpotify/ConnectSpotify";
 
 function Playlist({
   playlistData,
@@ -14,24 +15,10 @@ function Playlist({
 
   if (!isLoggedIn) {
     return (
-      <section className={styles.connectState}>
-        <div className={styles.connectIllustration}>
-          <Music2 size={56} strokeWidth={1.75} />
-        </div>
-
-        <h2>Connect to Spotify</h2>
-
-        <p>Connect your Spotify account to create and manage your playlists.</p>
-
-        <button
-          type="button"
-          className={styles.connectButton}
-          onClick={handleLogin}
-        >
-          <img src="/assets/spotify.svg" alt="" />
-          Connect with Spotify
-        </button>
-      </section>
+      <ConnectSpotify
+        description="Connect your Spotify account to view and manage your playlists."
+        onConnect={handleLogin}
+      />
     );
   }
 
