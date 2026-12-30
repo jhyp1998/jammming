@@ -80,7 +80,12 @@ function AppContainer() {
       const data = await getSpotifyUserData();
 
       if (data.success === false) {
-        console.error(data.status, data.message);
+        if (data.status === 401) {
+          handleLogOut();
+        } else {
+          console.error(data.status, data.message);
+        }
+
         return;
       }
 
@@ -109,7 +114,12 @@ function AppContainer() {
       const data = await spotifySearch(searchInput);
 
       if (data.success === false) {
-        console.error(data.status, data.message);
+        if (data.status === 401) {
+          handleLogOut();
+        } else {
+          console.error(data.status, data.message);
+        }
+
         return;
       }
 
@@ -182,7 +192,12 @@ function AppContainer() {
     const data = await getSpotifyPlaylist();
 
     if (data.success === false) {
-      console.error(data.status, data.message);
+      if (data.status === 401) {
+        handleLogOut();
+      } else {
+        console.error(data.status, data.message);
+      }
+
       return;
     }
 
@@ -191,7 +206,13 @@ function AppContainer() {
         const countData = await getSpotifyPlaylistItemCount(playlist.id);
 
         if (countData.success === false) {
-          console.error(countData.status, countData.message);
+          if (countData.status === 401) {
+            handleLogOut();
+          } else {
+            console.error(countData.status, countData.message);
+          }
+
+          return;
         }
 
         return {
@@ -216,7 +237,12 @@ function AppContainer() {
     const data = await createSpotifyPlaylist({ name, description, isPublic });
 
     if (data.success === false) {
-      console.error(data.status, data.message);
+      if (data.status === 401) {
+        handleLogOut();
+      } else {
+        console.error(data.status, data.message);
+      }
+
       return;
     }
 
@@ -232,7 +258,12 @@ function AppContainer() {
     const data = await addTracksToPlaylist(playlistId, trackUris);
 
     if (data.success === false) {
-      console.error(data.status, data.message);
+      if (data.status === 401) {
+        handleLogOut();
+      } else {
+        console.error(data.status, data.message);
+      }
+
       return;
     }
 
@@ -257,14 +288,22 @@ function AppContainer() {
     const createdPlaylist = await createSpotifyPlaylist(playlistDetails);
 
     if (createdPlaylist.success === false) {
-      console.error(createdPlaylist.status, createdPlaylist.message);
+      if (createdPlaylist.status === "401") {
+        handleLogOut();
+      } else {
+        console.error(createdPlaylist.status, createdPlaylist.message);
+      }
       return;
     }
 
     const result = await addTracksToPlaylist(createdPlaylist.id, trackUris);
 
     if (result.success === false) {
-      console.error(result.status, result.message);
+      if (result.status === "401") {
+        handleLogOut();
+      } else {
+        console.error(result.status, result.message);
+      }
       return;
     }
 
@@ -286,7 +325,11 @@ function AppContainer() {
     const data = await getSpotifyAlbumTracks(album.id);
 
     if (data.success === false) {
-      console.error(data.status, data.message);
+      if (data.status === "401") {
+        handleLogOut();
+      } else {
+        console.error(data.status, data.message);
+      }
       return null;
     }
 
@@ -353,7 +396,11 @@ function AppContainer() {
       const data = await getSpotifyAlbumTracks(item.id);
 
       if (data.success === false) {
-        console.error(data.status, data.message);
+        if (data.status === "401") {
+          handleLogOut();
+        } else {
+          console.error(data.status, data.message);
+        }
         return null;
       }
 
