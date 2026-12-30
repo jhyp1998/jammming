@@ -1,7 +1,8 @@
+import { useRef } from "react";
 import { Plus, EllipsisVertical, Music2 } from "lucide-react";
 import styles from "./Playlist.module.css";
-import { useRef } from "react";
 import CreatePlaylistModal from "../CreatePlaylistModal/CreatePlaylistModal";
+import MediaCard from "../MediaCard/MediaCard";
 
 function Playlist({
   playlistData,
@@ -40,24 +41,23 @@ function Playlist({
 
   const hasPlaylist = playlistData.length > 0;
 
-  const result = playlistData.map((item) => {
-    return (
-      <div className={styles.container} key={item.id}>
-        <img
-          className={styles.image}
-          src={item.image || "/assets/layered-purple-music-cards.png"}
-          alt=""
-        />
-        <div className={styles.details}>
-          <h3 className={styles.title}>{item.name}</h3>
-          <p className={styles.desc}>{item.tracks} Songs</p>
-        </div>
-        <button className={styles.button}>
+  const result = playlistData.map((item) => (
+    <MediaCard
+      key={item.id}
+      item={item}
+      subtitle={`${item.tracks} Songs`}
+      fallbackImage="/assets/layered-purple-music-cards.png"
+      action={
+        <button
+          type="button"
+          className={styles.button}
+          aria-label={`Options for ${item.name}`}
+        >
           <EllipsisVertical size={28} />
         </button>
-      </div>
-    );
-  });
+      }
+    />
+  ));
 
   return (
     <section>

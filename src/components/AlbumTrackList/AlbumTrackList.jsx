@@ -1,5 +1,6 @@
-import { ArrowLeft, Plus, Music2, ListPlus } from "lucide-react";
+import { ArrowLeft, Music2, ListPlus } from "lucide-react";
 import styles from "./AlbumTrackList.module.css";
+import MediaCard from "../MediaCard/MediaCard";
 
 function AlbumTrackList({
   album,
@@ -10,15 +11,6 @@ function AlbumTrackList({
   onAddAlbum,
   onAddTrack,
 }) {
-  function formatDuration(milliseconds) {
-    if (milliseconds == null) return "--:--";
-
-    const minutes = Math.floor(milliseconds / 60000);
-    const seconds = Math.floor((milliseconds % 60000) / 1000);
-
-    return `${minutes}:${String(seconds).padStart(2, "0")}`;
-  }
-
   return (
     <section className={styles.albumPage}>
       <button type="button" className={styles.backButton} onClick={onBack}>
@@ -71,35 +63,14 @@ function AlbumTrackList({
         ) : (
           <div className={styles.trackList}>
             {tracks.map((track, index) => (
-              <div className={styles.trackRow} key={track.id}>
-                <span className={styles.trackNumber}>{index + 1}</span>
-
-                {track.image ? (
-                  <img className={styles.trackImage} src={track.image} alt="" />
-                ) : (
-                  <div className={styles.trackImageFallback}>
-                    <Music2 size={20} />
-                  </div>
-                )}
-
-                <div className={styles.trackDetails}>
-                  <h4>{track.name}</h4>
-                  <p>{track.artist}</p>
-                </div>
-
-                <span className={styles.duration}>
-                  {formatDuration(track.duration)}
-                </span>
-
-                <button
-                  type="button"
-                  className={styles.addTrackButton}
-                  onClick={() => onAddTrack(track)}
-                  aria-label={`Add ${track.name} to playlist`}
-                >
-                  <Plus size={18} />
-                </button>
-              </div>
+              <MediaCard
+                key={track.id}
+                item={track}
+                subtitle={track.artist}
+                number={index + 1}
+                duration={track.duration}
+                onAdd={onAddTrack}
+              />
             ))}
           </div>
         )}
