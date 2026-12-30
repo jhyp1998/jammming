@@ -1,130 +1,44 @@
-// Retrieves Spotify playlist for the logged in user
+import { spotifyRequest } from "./spotifyRequest";
+
+const BASE_URL = "https://api.spotify.com/v1";
+
+// Retrieves the logged-in user's playlists
 export async function getSpotifyPlaylist() {
-  const accessToken = sessionStorage.getItem("access_token");
-  let status = null;
-  const url = "https://api.spotify.com/v1/me/playlists";
-
-  try {
-    const response = await fetch(url, {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
-    });
-
-    status = response.status;
-
-    if (!response.ok) {
-      throw new Error(`Spotify returned ${response.status}`);
-    }
-
-    return await response.json();
-  } catch (error) {
-    return {
-      success: false,
-      status: status,
-      message: error.message,
-    };
-  }
+  return spotifyRequest(`${BASE_URL}/me/playlists`);
 }
 
-// Creates Spotify playlist for the logged in user
+// Creates a new playlist
 export async function createSpotifyPlaylist({ name, description, isPublic }) {
-  const accessToken = sessionStorage.getItem("access_token");
-  let status = null;
-  const url = "https://api.spotify.com/v1/me/playlists";
-
-  try {
-    const response = await fetch(url, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        name: name,
-        description: description,
-        public: isPublic,
-      }),
-    });
-
-    status = response.status;
-
-    if (!response.ok) {
-      throw new Error(`Spotify returned ${response.status}`);
-    }
-
-    return await response.json();
-  } catch (error) {
-    return {
-      success: false,
-      status: status,
-      message: error.message,
-    };
-  }
+  return spotifyRequest(`${BASE_URL}/me/playlists`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      name,
+      description,
+      public: isPublic,
+    }),
+  });
 }
 
-// Adds Song(s) to playlist for the logged in user
+// Adds one or more tracks to an existing playlist
 export async function addTracksToPlaylist(playlistId, trackUris) {
-  const accessToken = sessionStorage.getItem("access_token");
-  let status = null;
-  const url = `https://api.spotify.com/v1/playlists/${playlistId}/items`;
-
-  try {
-    const response = await fetch(url, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        uris: trackUris,
-      }),
-    });
-
-    status = response.status;
-
-    if (!response.ok) {
-      throw new Error(`Spotify returned ${response.status}`);
-    }
-
-    return await response.json();
-  } catch (error) {
-    return {
-      success: false,
-      status: status,
-      message: error.message,
-    };
-  }
+  return spotifyRequest(`${BASE_URL}/playlists/${playlistId}/items`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      uris: trackUris,
+    }),
+  });
 }
 
-// Retrieves the actual number of items in a playlist
+// Fetches the current item count rather than relying on cached playlist metadata
 export async function getSpotifyPlaylistItemCount(playlistId) {
-  const accessToken = sessionStorage.getItem("access_token");
-  let status = null;
-  const url = `https://api.spotify.com/v1/playlists/${playlistId}/items?fields=total`;
-
-  try {
-    const response = await fetch(url, {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
-      cache: "no-store",
-    });
-
-    status = response.status;
-
-    if (!response.ok) {
-      throw new Error(`Spotify returned ${response.status}`);
-    }
-
-    return await response.json();
-  } catch (error) {
-    return {
-      success: false,
-      status: status,
-      message: error.message,
-    };
-  }
+  return spotifyRequest(
+    `${BASE_URL}/playlists/${playlistId}/items?fields=total`,
+    { cache: "no-store" },
+  );
 }
