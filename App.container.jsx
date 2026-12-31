@@ -11,6 +11,8 @@ import {
   getSpotifyPlaylistItemCount,
 } from "./src/services/spotifyPlaylist";
 import { getSpotifyAlbumTracks } from "./src/services/spotifyAlbum";
+import { prepareSearchResults } from "./src/utils/prepareSearchResults";
+import { preparePlaylist } from "./src/utils/preparePlaylist";
 
 function AppContainer() {
   const [activePage, setActivePage] = useState("search");
@@ -129,58 +131,7 @@ function AppContainer() {
         return;
       }
 
-      // Create tracks object from the retrieved data
-      const tracks = data.tracks.items.map((track) => ({
-        id: track.id,
-        name: track.name,
-        artist: track.artists[0].name,
-        image: track.album.images[1].url,
-        duration: track.duration_ms,
-        tracks: null,
-        type: track.type,
-      }));
-
-      // Create albums object from the retrieved data
-      const albums = data.albums.items.map((album) => ({
-        id: album.id,
-        name: album.name,
-        artist: album.artists[0].name,
-        image: album.images[1].url,
-        duration: null,
-        tracks: album.total_tracks,
-        type: album.type,
-      }));
-
-      const query = searchInput.trim().toLowerCase();
-
-      // Assign a relevance score to each result.
-      // Lower scores mean better matches:
-      // 0 = exact title, 1 = title starts with query, 2 = title contains query.
-      // 3–5 = equivalent matches against artist; 6 = no match.
-      const getRelevanceScore = (item) => {
-        const name = item.name.toLowerCase();
-        const artist = item.artist.toLowerCase();
-
-        if (name === query) return 0;
-        if (name.startsWith(query)) return 1;
-        if (name.includes(query)) return 2;
-        if (artist === query) return 3;
-        if (artist.startsWith(query)) return 4;
-        if (artist.includes(query)) return 5;
-
-        return 6;
-      };
-
-      // Combine tracks and albums, then sort by relevance.
-      // When relevance is equal, prioritise the shorter title.
-      const spotifySearchData = [...tracks, ...albums].sort((a, b) => {
-        return (
-          getRelevanceScore(a) - getRelevanceScore(b) ||
-          a.name.length - b.name.length
-        );
-      });
-
-      setSearchData(spotifySearchData);
+      setSearchData(prepareSearchResults(data, searchInput));
     };
 
     getSearchResult();
@@ -205,17 +156,10 @@ function AppContainer() {
           if (countData.status === 401) return null;
         }
 
-        return {
-          id: playlist.id,
-          name: playlist.name,
-          image: playlist.images?.[0]?.url ?? null,
-          tracks:
-            countData.success === false
-              ? playlist.items.total
-              : countData.total,
-          owner: playlist.owner.display_name,
-          ownerId: playlist.owner.id,
-        };
+        return preparePlaylist(
+          playlist,
+          countData.success === false ? playlist.items.total : countData.total,
+        );
       }),
     );
 
@@ -294,14 +238,7 @@ function AppContainer() {
     }
 
     setPlaylistData((previous) => [
-      {
-        id: createdPlaylist.id,
-        name: createdPlaylist.name,
-        image: createdPlaylist.images?.[0]?.url ?? null,
-        tracks: trackUris.length,
-        owner: createdPlaylist.owner.display_name,
-        ownerId: createdPlaylist.owner.id,
-      },
+      preparePlaylist(createdPlaylist, trackUris.length),
       ...previous,
     ]);
   };
