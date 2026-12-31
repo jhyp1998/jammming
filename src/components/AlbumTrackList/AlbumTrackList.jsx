@@ -32,16 +32,16 @@ function AlbumTrackList({
           <h2>{album.name}</h2>
           <p className={styles.artist}>{album.artist}</p>
           <p className={styles.trackCount}>{album.tracks} songs</p>
-
-          <button
-            type="button"
-            className={styles.addAlbumButton}
-            onClick={() => onAddAlbum(album)}
-          >
-            <ListPlus size={18} />
-            Add album to playlist
-          </button>
         </div>
+
+        <button
+          type="button"
+          className={styles.addAlbumButton}
+          onClick={() => onAddAlbum(album)}
+        >
+          <ListPlus size={18} />
+          Add album to playlist
+        </button>
       </div>
 
       <div className={styles.trackSection}>

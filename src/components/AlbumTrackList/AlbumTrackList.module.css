@@ -28,21 +28,32 @@
 /* Album header */
 
 .albumHeader {
-  display: flex;
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  grid-template-areas:
+    "artwork info"
+    "artwork action";
   align-items: center;
-  gap: 24px;
+  column-gap: 24px;
+  row-gap: 12px;
   min-width: 0;
   padding: 20px;
-  background: var(--color-surface);
+  background:
+    linear-gradient(
+      135deg,
+      rgba(185, 171, 255, 0.09),
+      rgba(120, 232, 201, 0.02) 65%
+    ),
+    var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
 }
 
 .albumArtwork,
 .albumArtworkFallback {
-  width: 180px;
-  height: 180px;
-  flex-shrink: 0;
+  grid-area: artwork;
+  width: 160px;
+  height: 160px;
   object-fit: cover;
   border-radius: var(--radius-md);
 }
@@ -55,10 +66,11 @@
 }
 
 .albumInfo {
+  grid-area: info;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
+  align-self: end;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -70,15 +82,17 @@
 }
 
 .albumInfo h2 {
-  max-width: 100%;
   margin: 0;
   color: var(--color-text);
-  font-size: clamp(20px, 3vw, 28px);
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  line-height: 1.2;
+  font-weight: 750;
   overflow-wrap: anywhere;
 }
 
 .artist {
   color: var(--color-text-secondary);
+  font-size: var(--font-size-md);
 }
 
 .trackCount {
@@ -87,13 +101,16 @@
 }
 
 .addAlbumButton {
+  grid-area: action;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  justify-self: start;
+  align-self: start;
   gap: 8px;
-  margin-top: 12px;
+  margin-top: 4px;
   padding: 11px 16px;
-  color: #10131b;
+  color: var(--color-primary-text);
   background: var(--color-primary);
   border: none;
   border-radius: var(--radius-md);
@@ -104,7 +121,7 @@
 }
 
 .addAlbumButton:hover {
-  filter: brightness(1.1);
+  background: var(--color-primary-hover);
 }
 
 /* Track listing */
@@ -155,22 +172,39 @@
   font-size: var(--font-size-sm);
 }
 
-/* Mobile */
-
 @media (max-width: 600px) {
   .albumHeader {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
+    grid-template-columns: 104px minmax(0, 1fr);
+    grid-template-areas:
+      "artwork info"
+      "action action";
+    column-gap: 14px;
+    row-gap: 16px;
+    padding: 16px;
   }
 
   .albumArtwork,
   .albumArtworkFallback {
-    width: 140px;
-    height: 140px;
+    width: 104px;
+    height: 104px;
   }
 
   .albumInfo {
+    align-self: center;
+    gap: 3px;
+  }
+
+  .albumInfo h2 {
+    font-size: clamp(1.2rem, 5vw, 1.5rem);
+  }
+
+  .artist {
+    font-size: var(--font-size-sm);
+  }
+
+  .addAlbumButton {
+    justify-self: stretch;
     width: 100%;
+    margin-top: 0;
   }
 }
