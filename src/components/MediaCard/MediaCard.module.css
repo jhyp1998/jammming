@@ -1,0 +1,176 @@
+.card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 12px 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.card:hover {
+  border-color: var(--color-text-secondary);
+}
+
+/* Optional track numbering */
+
+.number {
+  width: 24px;
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+/* Main card content */
+
+.content {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 16px;
+  min-width: 0;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: none;
+  font: inherit;
+  text-align: left;
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.clickable:hover .title {
+  color: var(--color-primary);
+}
+
+.clickable:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
+  border-radius: var(--radius-md);
+}
+
+/* Artwork */
+
+.image,
+.imageFallback {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+}
+
+.image {
+  display: block;
+  object-fit: cover;
+}
+
+.imageFallback {
+  display: grid;
+  place-items: center;
+  color: var(--color-text-secondary);
+  background: rgba(185, 171, 255, 0.12);
+}
+
+/* Details */
+
+.details {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  margin: 0 0 4px;
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Optional song duration */
+
+.duration {
+  flex-shrink: 0;
+  min-width: 40px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Add to playlist action */
+
+.addButton {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--color-success);
+  background: transparent;
+  border: 2px solid var(--color-success);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.addButton:hover {
+  background: rgba(120, 232, 201, 0.1);
+}
+
+.addButton:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .card {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .content {
+    gap: 8px;
+  }
+
+  .number {
+    width: 18px;
+    font-size: 12px;
+  }
+
+  .image,
+  .imageFallback {
+    width: 40px;
+    height: 40px;
+  }
+
+  .title {
+    font-size: 13px;
+  }
+
+  .subtitle,
+  .duration {
+    font-size: 12px;
+  }
+
+  .addButton {
+    width: 30px;
+    height: 30px;
+  }
+}

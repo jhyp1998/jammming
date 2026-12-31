@@ -1,10 +1,11 @@
-import { Plus, EllipsisVertical, Music2 } from "lucide-react";
+import { useRef, useState } from "react";
 import styles from "./SearchResults.module.css";
 import AddToPlaylistModal from "../AddToPlaylistModal/AddToPlaylistModal";
 import AlbumActionsDropdown from "../AlbumActionsDropdown/AlbumActionsDropdown";
 import AlbumTrackList from "../AlbumTrackList/AlbumTrackList";
 import CreatePlaylistModal from "../CreatePlaylistModal/CreatePlaylistModal";
-import { useRef, useState } from "react";
+import MediaCard from "../MediaCard/MediaCard";
+import ConnectSpotify from "../ConnectSpotify/ConnectSpotify";
 
 function SearchResults({
   searchData,
@@ -64,90 +65,45 @@ function SearchResults({
     return handleAddTracksToPlaylist(playlistId, selectedItem);
   }
 
-  function formatDuration(milliseconds) {
-    if (milliseconds == null) return "--:--";
-
-    const minutes = Math.floor(milliseconds / 60000);
-    const seconds = Math.floor((milliseconds % 60000) / 1000);
-
-    return `${minutes}:${String(seconds).padStart(2, "0")}`;
-  }
-
   const result = searchData.map((item) => {
+    if (item.type === "track") {
+      return (
+        <MediaCard
+          key={item.id}
+          item={item}
+          subtitle={`${item.artist} • Song`}
+          duration={item.duration}
+          onAdd={openAddModal}
+        />
+      );
+    }
+
     return (
-      <div className={styles.container} key={item.id}>
-        {item.type === "album" ? (
-          <button
-            type="button"
-            className={styles.albumContent}
-            onClick={() => openAlbum(item)}
-          >
-            <img className={styles.image} src={item.image} alt="" />
-
-            <div className={styles.details}>
-              <h3 className={styles.title}>{item.name}</h3>
-              <p className={styles.author}>
-                {item.artist} • Album ({item.tracks})
-              </p>
-            </div>
-          </button>
-        ) : (
-          <>
-            <img className={styles.image} src={item.image} alt="" />
-
-            <div className={styles.details}>
-              <h3 className={styles.title}>{item.name}</h3>
-              <p className={styles.author}>{item.artist} • Song</p>
-            </div>
-          </>
-        )}
-
-        {item.type === "track" && (
-          <span className={styles.duration}>
-            {formatDuration(item.duration)}
-          </span>
-        )}
-
-        {item.type === "track" ? (
-          <button
-            type="button"
-            className={`${styles.button} ${styles["plus-btn"]}`}
-            onClick={() => openAddModal(item)}
-          >
-            <Plus className={styles["plus-icon"]} size={18} />
-          </button>
-        ) : (
+      <MediaCard
+        key={item.id}
+        item={item}
+        subtitle={`${item.artist} • Album (${item.tracks})`}
+        onOpen={() => openAlbum(item)}
+        action={
           <AlbumActionsDropdown
             album={item}
             onAddToPlaylist={openAddModal}
             onViewTracks={openAlbum}
           />
-        )}
-      </div>
+        }
+      />
     );
   });
+
   if (!isLoggedIn) {
     return (
-      <section className={styles.connectState}>
-        <div className={styles.connectIllustration}>
-          <Music2 size={56} strokeWidth={1.75} />
-        </div>
-
-        <h2>Connect to Spotify</h2>
-
-        <p>Connect your Spotify account to discover songs and albums.</p>
-
-        <button
-          type="button"
-          className={styles.connectButton}
-          onClick={handleLogin}
-        >
-          <img src="/assets/spotify.svg" alt="" />
-          Connect with Spotify
-        </button>
-      </section>
+      <ConnectSpotify
+        description="Connect your Spotify account to discover songs and albums."
+        onConnect={handleLogin}
+      />
     );
   }
+
   return (
     <section>
       <AddToPlaylistModal

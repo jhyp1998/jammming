@@ -1,7 +1,9 @@
-import { Plus, EllipsisVertical, Music2 } from "lucide-react";
-import styles from "./Playlist.module.css";
 import { useRef } from "react";
+import { Plus, EllipsisVertical } from "lucide-react";
+import styles from "./Playlist.module.css";
 import CreatePlaylistModal from "../CreatePlaylistModal/CreatePlaylistModal";
+import MediaCard from "../MediaCard/MediaCard";
+import ConnectSpotify from "../ConnectSpotify/ConnectSpotify";
 
 function Playlist({
   playlistData,
@@ -13,24 +15,10 @@ function Playlist({
 
   if (!isLoggedIn) {
     return (
-      <section className={styles.connectState}>
-        <div className={styles.connectIllustration}>
-          <Music2 size={56} strokeWidth={1.75} />
-        </div>
-
-        <h2>Connect to Spotify</h2>
-
-        <p>Connect your Spotify account to create and manage your playlists.</p>
-
-        <button
-          type="button"
-          className={styles.connectButton}
-          onClick={handleLogin}
-        >
-          <img src="/assets/spotify.svg" alt="" />
-          Connect with Spotify
-        </button>
-      </section>
+      <ConnectSpotify
+        description="Connect your Spotify account to view and manage your playlists."
+        onConnect={handleLogin}
+      />
     );
   }
 
@@ -40,24 +28,23 @@ function Playlist({
 
   const hasPlaylist = playlistData.length > 0;
 
-  const result = playlistData.map((item) => {
-    return (
-      <div className={styles.container} key={item.id}>
-        <img
-          className={styles.image}
-          src={item.image || "/assets/layered-purple-music-cards.png"}
-          alt=""
-        />
-        <div className={styles.details}>
-          <h3 className={styles.title}>{item.name}</h3>
-          <p className={styles.desc}>{item.tracks} Songs</p>
-        </div>
-        <button className={styles.button}>
+  const result = playlistData.map((item) => (
+    <MediaCard
+      key={item.id}
+      item={item}
+      subtitle={`${item.tracks} Songs`}
+      fallbackImage="/assets/layered-purple-music-cards.png"
+      action={
+        <button
+          type="button"
+          className={styles.button}
+          aria-label={`Options for ${item.name}`}
+        >
           <EllipsisVertical size={28} />
         </button>
-      </div>
-    );
-  });
+      }
+    />
+  ));
 
   return (
     <section>

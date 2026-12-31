@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import App from "./src/App";
 import generateCodeVerifier from "./src/services/spotifyPkce";
 import { spotifyAuth } from "./src/services/spotifyAuth";
@@ -11,16 +11,49 @@ import {
   getSpotifyPlaylistItemCount,
 } from "./src/services/spotifyPlaylist";
 import { getSpotifyAlbumTracks } from "./src/services/spotifyAlbum";
+import { prepareSearchResults } from "./src/utils/prepareSearchResults";
+import { preparePlaylist } from "./src/utils/preparePlaylist";
 
 function AppContainer() {
   const [activePage, setActivePage] = useState("search");
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userData, setUserData] = useState(null);
   const [searchInput, setSearchInput] = useState("");
   const [searchData, setSearchData] = useState([]);
   const [playlistData, setPlaylistData] = useState([]);
 
-  // This runs when spotify auth returns a code param
+  const [isLoggedIn, setIsLoggedIn] = useState(() => {
+    const token = sessionStorage.getItem("access_token");
+    const expiresAt = Number(sessionStorage.getItem("expires_at"));
+
+    return Boolean(token) && expiresAt > Date.now();
+  });
+
+  // Clears session storage and resets user-specific state
+  const handleLogOut = useCallback(() => {
+    sessionStorage.removeItem("access_token");
+    sessionStorage.removeItem("expires_at");
+    sessionStorage.removeItem("code_verifier");
+
+    setIsLoggedIn(false);
+    setUserData(null);
+    setPlaylistData([]);
+    setSearchData([]);
+    setSearchInput("");
+  }, []);
+
+  // Shared Spotify API error handling
+  const handleSpotifyError = useCallback(
+    (error) => {
+      if (error.status === 401) {
+        handleLogOut();
+      } else {
+        console.error(error.status, error.message);
+      }
+    },
+    [handleLogOut],
+  );
+
+  // This runs when Spotify auth returns a code param
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const code = params.get("code");
@@ -43,7 +76,7 @@ function AppContainer() {
         const data = await spotifyAuth(body);
 
         if (data.success === false) {
-          console.error(data.status, data.message);
+          handleSpotifyError(data);
           return;
         }
 
@@ -52,59 +85,39 @@ function AppContainer() {
           "expires_at",
           String(Date.now() + data.expires_in * 1000),
         );
+
         setIsLoggedIn(true);
       };
 
       getResult();
     }
-  }, []);
+  }, [handleSpotifyError]);
 
-  // Check session storage for a valid & not expired access token
-  useEffect(() => {
-    const token = sessionStorage.getItem("access_token");
-    const expiresAt = Number(sessionStorage.getItem("expires_at"));
-
-    if (token && expiresAt > Date.now()) {
-      setIsLoggedIn(true);
-    }
-  }, []);
-
-  // Retrieves user data every time isLoggedIn - state changes if state is true
+  // Retrieves user data when the Spotify session becomes active
   useEffect(() => {
     if (!isLoggedIn) return;
-
-    let hasAvatar = false;
-    let avatar = null;
 
     const getUserData = async () => {
       const data = await getSpotifyUserData();
 
       if (data.success === false) {
-        if (data.status === 401) {
-          handleLogOut();
-        } else {
-          console.error(data.status, data.message);
-        }
-
+        handleSpotifyError(data);
         return;
       }
 
-      if (data.images.length > 0) {
-        hasAvatar = true;
-        avatar = data.images[1].url;
-      }
+      const avatar = data.images?.[0]?.url ?? null;
 
       const spotifyUserData = {
         userName: data.display_name,
-        hasAvatar: hasAvatar,
-        avatar: avatar,
+        hasAvatar: Boolean(avatar),
+        avatar,
       };
 
       setUserData(spotifyUserData);
     };
 
     getUserData();
-  }, [isLoggedIn]);
+  }, [isLoggedIn, handleSpotifyError]);
 
   // Triggers search every time searchInput changes (live search)
   useEffect(() => {
@@ -114,90 +127,22 @@ function AppContainer() {
       const data = await spotifySearch(searchInput);
 
       if (data.success === false) {
-        if (data.status === 401) {
-          handleLogOut();
-        } else {
-          console.error(data.status, data.message);
-        }
-
+        handleSpotifyError(data);
         return;
       }
 
-      // Create tracks object from the retieved data
-      const tracks = data.tracks.items.map((track) => ({
-        id: track.id,
-        name: track.name,
-        artist: track.artists[0].name,
-        image: track.album.images[1].url,
-        duration: track.duration_ms,
-        tracks: null,
-        type: track.type,
-      }));
-
-      // Create albums object from the retieved data
-      const albums = data.albums.items.map((album) => ({
-        id: album.id,
-        name: album.name,
-        artist: album.artists[0].name,
-        image: album.images[1].url,
-        duration: null,
-        tracks: album.total_tracks,
-        type: album.type,
-      }));
-
-      const query = searchInput.trim().toLowerCase();
-
-      // Assign a relevance score to each result.
-      // Lower scores mean better matches:
-      // 0 = exact title, 1 = title starts with query, 2 = title contains query.
-      // 3–5 = equivalent matches against artist; 6 = no match.
-      const getRelevanceScore = (item) => {
-        const name = item.name.toLowerCase();
-        const artist = item.artist.toLowerCase();
-
-        if (name === query) return 0;
-        if (name.startsWith(query)) return 1;
-        if (name.includes(query)) return 2;
-        if (artist === query) return 3;
-        if (artist.startsWith(query)) return 4;
-        if (artist.includes(query)) return 5;
-
-        return 6;
-      };
-
-      // Combine tracks and albums, then sort by relevance.
-      // When relevance is equal, prioritise the shorter title.
-      const spotifySearchData = [...tracks, ...albums].sort((a, b) => {
-        return (
-          getRelevanceScore(a) - getRelevanceScore(b) ||
-          a.name.length - b.name.length
-        );
-      });
-
-      setSearchData(spotifySearchData);
+      setSearchData(prepareSearchResults(data, searchInput));
     };
 
     getSearchResult();
-  }, [searchInput, isLoggedIn]);
+  }, [searchInput, isLoggedIn, handleSpotifyError]);
 
-  // Triggers Playlist update when user logs in
-  useEffect(() => {
-    if (!isLoggedIn) return;
-
-    getPlayLists();
-  }, [isLoggedIn]);
-
-  // Retrieves playlist from spotify and restructures the object we can render
-  const getPlayLists = async () => {
+  // Retrieves playlists and prepares their data for display
+  const getPlayLists = useCallback(async () => {
     const data = await getSpotifyPlaylist();
 
     if (data.success === false) {
-      if (data.status === 401) {
-        handleLogOut();
-      } else {
-        console.error(data.status, data.message);
-      }
-
+      handleSpotifyError(data);
       return;
     }
 
@@ -206,43 +151,41 @@ function AppContainer() {
         const countData = await getSpotifyPlaylistItemCount(playlist.id);
 
         if (countData.success === false) {
-          if (countData.status === 401) {
-            handleLogOut();
-          } else {
-            console.error(countData.status, countData.message);
-          }
+          handleSpotifyError(countData);
 
-          return;
+          if (countData.status === 401) return null;
         }
 
-        return {
-          id: playlist.id,
-          name: playlist.name,
-          image: playlist.images?.[0]?.url ?? null,
-          tracks:
-            countData.success === false
-              ? playlist.items.total
-              : countData.total,
-          owner: playlist.owner.display_name,
-          ownerId: playlist.owner.id,
-        };
+        return preparePlaylist(
+          playlist,
+          countData.success === false ? playlist.items.total : countData.total,
+        );
       }),
     );
 
+    // Don't update playlist state if the session has expired.
+    if (playlists.includes(null)) return;
+
     setPlaylistData(playlists);
-  };
+  }, [handleSpotifyError]);
+
+  // Refresh playlists when the Spotify session becomes active
+  useEffect(() => {
+    if (!isLoggedIn) return;
+
+    const loadPlaylists = async () => {
+      await getPlayLists();
+    };
+
+    loadPlaylists();
+  }, [isLoggedIn, getPlayLists]);
 
   // Handles create playlist functionality
   const handleCreatePlaylist = async ({ name, description, isPublic }) => {
     const data = await createSpotifyPlaylist({ name, description, isPublic });
 
     if (data.success === false) {
-      if (data.status === 401) {
-        handleLogOut();
-      } else {
-        console.error(data.status, data.message);
-      }
-
+      handleSpotifyError(data);
       return;
     }
 
@@ -258,12 +201,7 @@ function AppContainer() {
     const data = await addTracksToPlaylist(playlistId, trackUris);
 
     if (data.success === false) {
-      if (data.status === 401) {
-        handleLogOut();
-      } else {
-        console.error(data.status, data.message);
-      }
-
+      handleSpotifyError(data);
       return;
     }
 
@@ -288,34 +226,19 @@ function AppContainer() {
     const createdPlaylist = await createSpotifyPlaylist(playlistDetails);
 
     if (createdPlaylist.success === false) {
-      if (createdPlaylist.status === "401") {
-        handleLogOut();
-      } else {
-        console.error(createdPlaylist.status, createdPlaylist.message);
-      }
+      handleSpotifyError(createdPlaylist);
       return;
     }
 
     const result = await addTracksToPlaylist(createdPlaylist.id, trackUris);
 
     if (result.success === false) {
-      if (result.status === "401") {
-        handleLogOut();
-      } else {
-        console.error(result.status, result.message);
-      }
+      handleSpotifyError(result);
       return;
     }
 
     setPlaylistData((previous) => [
-      {
-        id: createdPlaylist.id,
-        name: createdPlaylist.name,
-        image: createdPlaylist.images?.[0]?.url ?? null,
-        tracks: trackUris.length,
-        owner: createdPlaylist.owner.display_name,
-        ownerId: createdPlaylist.owner.id,
-      },
+      preparePlaylist(createdPlaylist, trackUris.length),
       ...previous,
     ]);
   };
@@ -325,12 +248,8 @@ function AppContainer() {
     const data = await getSpotifyAlbumTracks(album.id);
 
     if (data.success === false) {
-      if (data.status === "401") {
-        handleLogOut();
-      } else {
-        console.error(data.status, data.message);
-      }
-      return null;
+      handleSpotifyError(data);
+      return;
     }
 
     return data.items.map((track) => ({
@@ -366,15 +285,17 @@ function AppContainer() {
     window.location.assign(url);
   };
 
-  // Clears session storage and resets states to handle a full logout
-  const handleLogOut = () => {
-    sessionStorage.removeItem("access_token");
-    sessionStorage.removeItem("expires_at");
-    sessionStorage.removeItem("code_verifier");
-    setIsLoggedIn(false);
-    setUserData(null);
-    setPlaylistData([]);
-  };
+  // Automatically log out when the Spotify access token expires.
+  useEffect(() => {
+    if (!isLoggedIn) return;
+
+    const expiresAt = Number(sessionStorage.getItem("expires_at"));
+    const remainingTime = Math.max(0, expiresAt - Date.now());
+
+    const timer = window.setTimeout(handleLogOut, remainingTime);
+
+    return () => window.clearTimeout(timer);
+  }, [isLoggedIn, handleLogOut]);
 
   // Tracks the SearchBar input field content in a state
   const updateSearchInput = (event) => {
@@ -387,6 +308,7 @@ function AppContainer() {
     setSearchInput("");
   };
 
+  // Converts a song or album into Spotify track URIs
   const getItemTrackUris = async (item) => {
     if (item.type === "track") {
       return [`spotify:track:${item.id}`];
@@ -396,12 +318,8 @@ function AppContainer() {
       const data = await getSpotifyAlbumTracks(item.id);
 
       if (data.success === false) {
-        if (data.status === "401") {
-          handleLogOut();
-        } else {
-          console.error(data.status, data.message);
-        }
-        return null;
+        handleSpotifyError(data);
+        return;
       }
 
       return data.items.map((track) => track.uri);
